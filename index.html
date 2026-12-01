@@ -1,0 +1,105 @@
+from pathlib import Path
+import zipfile
+
+root = Path("/mnt/data/dls-friends-site")
+css_path = root / "style.css"
+
+enhancements = r'''
+
+/* ===== Extra colour, glow and motion polish ===== */
+:root{
+  --bg:#090f12;
+  --panel:#111c22;
+  --panel2:#1a2a31;
+  --text:#f4fbff;
+  --muted:#9db0b9;
+  --green:#49f2b2;
+  --green2:#20c997;
+  --line:#263b43;
+  --red:#ff718c;
+  --gold:#ffd166;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 5%,rgba(32,201,151,.10),transparent 32rem),
+    radial-gradient(ellipse at 95% 30%,rgba(62,160,255,.09),transparent 28rem),
+    var(--bg);
+  background-attachment:fixed;
+}
+.topbar{background:rgba(9,15,18,.86);border-bottom-color:rgba(73,242,178,.16)}
+.brand-mark{display:inline-grid;place-items:center;filter:drop-shadow(0 0 9px rgba(73,242,178,.55))}
+.brand span:last-child{color:var(--green)}
+.topbar nav a{transition:color .2s ease,transform .2s ease}
+.topbar nav a:hover{transform:translateY(-2px)}
+.hero{
+  position:relative;
+  isolation:isolate;
+  border-color:rgba(73,242,178,.25);
+  background:
+    radial-gradient(circle at 82% 44%,rgba(73,242,178,.22),transparent 18rem),
+    linear-gradient(115deg,#14231f 0%,#12212a 55%,#182b36 100%);
+  box-shadow:0 22px 70px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);
+  animation:rise-in .75s cubic-bezier(.2,.8,.2,1) both;
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.15;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(90deg,black,transparent 80%);
+}
+.hero h1 span{text-shadow:0 0 24px rgba(73,242,178,.18)}
+.hero-ball{animation:ball-float 5s ease-in-out infinite;filter:drop-shadow(0 15px 28px rgba(73,242,178,.16))}
+.primary-btn{
+  background:linear-gradient(135deg,#67ffc5,#35dca4);
+  box-shadow:0 8px 24px rgba(53,220,164,.17);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.primary-btn:hover{background:linear-gradient(135deg,#a0ffdc,#49f2b2);box-shadow:0 12px 30px rgba(53,220,164,.28);filter:saturate(1.1)}
+.outline-btn{border-color:rgba(73,242,178,.55);transition:background .2s ease,transform .2s ease}
+.outline-btn:hover{background:rgba(73,242,178,.09);transform:translateY(-2px)}
+.stat-card,.panel,.player-card,.match-card{
+  box-shadow:0 10px 30px rgba(0,0,0,.13);
+  transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+.stat-card{background:linear-gradient(145deg,#14232a,#10191e)}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(73,242,178,.42);box-shadow:0 14px 35px rgba(0,0,0,.24)}
+.stat-card strong{color:var(--green)}
+.player-card{position:relative;overflow:hidden}
+.player-card:after{
+  content:"";position:absolute;width:110px;height:110px;right:-45px;bottom:-55px;
+  border-radius:50%;background:rgba(73,242,178,.08);transition:transform .3s ease;
+}
+.player-card:hover:after{transform:scale(1.7)}
+.player-card:hover{box-shadow:0 14px 32px rgba(0,0,0,.25),0 0 0 1px rgba(73,242,178,.08)}
+.avatar{background:linear-gradient(135deg,#244c42,#193a45);border:1px solid rgba(73,242,178,.28);box-shadow:0 0 22px rgba(73,242,178,.08)}
+.section-heading{animation:rise-in .55s ease both}
+.eyebrow{color:var(--green)}
+.panel{background:linear-gradient(145deg,#142027,#10191e)}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(73,242,178,.10)}
+.match-card{background:linear-gradient(110deg,#142027,#111a20)}
+.match-card:hover{transform:translateX(3px);border-color:rgba(73,242,178,.35)}
+.match-score{color:var(--gold);text-shadow:0 0 15px rgba(255,209,102,.10)}
+.winner{color:var(--green)}
+td b{color:var(--gold)}
+dialog{background:linear-gradient(145deg,#17262d,#10191e);border-color:rgba(73,242,178,.3);animation:dialog-pop .22s ease both}
+.dialog-close:hover{color:var(--green)}
+footer{border-color:rgba(73,242,178,.15)}
+@keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ball-float{0%,100%{transform:translateY(0) rotate(-18deg)}50%{transform:translateY(-13px) rotate(-5deg)}}
+@keyframes dialog-pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+'''
+
+original = css_path.read_text(encoding="utf-8")
+if "Extra colour, glow and motion polish" not in original:
+    css_path.write_text(original + enhancements, encoding="utf-8")
+
+zip_path = Path("/mnt/data/dls-friends-league-customized.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for path in sorted(root.iterdir()):
+        if path.is_file():
+            z.write(path, arcname=f"dls-friends-league/{path.name}")
+
+print("Updated website styling and packaged the customized files.")
